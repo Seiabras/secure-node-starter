@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Seiabras/secure-node-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Seiabras/secure-node-starter/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Seiabras/secure-node-starter/actions/workflows/codeql.yml/badge.svg)](https://github.com/Seiabras/secure-node-starter/actions/workflows/codeql.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue.svg)](LICENSE.md)
 
 A small Node.js starting point for websites with **zero dependencies** and the security work already done: a
 [threat model](THREAT-MODEL.md), an [OWASP ASVS level 1 self-assessment](SECURITY.md), a hardened deploy and a CI
@@ -117,4 +117,5 @@ same factor twice.
 
 ## License
 
-[MIT](LICENSE)
+[PolyForm Noncommercial 1.0.0](LICENSE.md): free to read, study and change for noncommercial purposes;
+commercial use only with written permission. Until 3 Dec 2026 it was MIT.
