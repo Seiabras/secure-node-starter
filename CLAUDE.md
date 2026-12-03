@@ -26,7 +26,7 @@ e-mails or keys; examples use `example.com`, `203.0.113.x` and `mysite`.
   docs/FINDINGS exist in English and in pt-BR, and each pair says the same thing: change one, change the other. The
   same for the pages in `public/` and `public/pt-BR/`, and for the messages in `server/i18n.mjs`.
 
-## Licença em todos os projetos (regra 15, 3/12/2026)
+## Licença, rodapé e termos em todos os projetos (regra 15, 3/12/2026)
 
 Todo repositório tem um arquivo de licença na raiz (`LICENSE` ou `LICENSE.md`), e **nenhum permite uso comercial**:
 nada de MIT, Apache, BSD, GPL ou CC BY sem o “NC”.
@@ -41,4 +41,12 @@ nada de MIT, Apache, BSD, GPL ou CC BY sem o “NC”.
   créditos ficam no projeto.
 - **Público ou privado é outra decisão:** antes de abrir um repositório privado, conferir o histórico inteiro de
   commits atrás de senha, chave e dado pessoal, porque tudo que já foi commitado fica à vista.
+- **No rodapé de todo site** (3/12/2026): o © aparece no rodapé, ou, onde não há rodapé, no lugar equivalente (a capa
+  do jogo, a barra de status). Projeto próprio: “© ano Luiz Matheus Moraes Vega · Todos os direitos reservados”, ou a
+  licença aberta com o link para o arquivo dela. Site de cliente: “© ano Nome do cliente · Site feito por Linu Sites”.
+  A linha nasce em pt-BR e entra nas outras línguas na leva da tradução.
+- **Termos de uso e privacidade em todo site** (3/12/2026): todo site no ar tem a página de Termos de uso e a de
+  Privacidade (LGPD), ligadas no rodapé, escritas a partir do que o site faz de verdade (formulário, conta, e-mail,
+  `localStorage`, contagem de visitas, serviço de terceiros), nunca de um modelo genérico sem conferir. Em site de
+  cliente, as duas saem em nome do cliente, com os dados dele, e só vão ao ar depois que ele aprovar.
 - A licença de cada repositório está em `linuarquivos/github/README.md` (seção “Licenças”).
