@@ -22,7 +22,7 @@ funções, mas cada uma tem uma ameaça por trás, um controle no código e um t
 | **Servidor** | Node 22.13+, nenhum pacote do npm. Arquivos estáticos só de uma lista de extensões permitidas, `ETag`/`304`, erros com código e referência no registro em vez de stack trace |
 | **Cabeçalhos** | CSP sem código inline e com Trusted Types, HSTS, COOP/COEP/CORP, `nosniff`, sem iframe, `Permissions-Policy`, `Referrer-Policy`. Em toda resposta, inclusive erros e `304`, conferidos no CI |
 | **Contas** | Sem senha: um código de 6 dígitos por e-mail. Códigos guardados como HMAC, sessões como SHA-256, cookie `__Host-`, 14 dias sem uso e 30 no máximo, sair de todos os aparelhos, baixar meus dados, apagar minha conta (exige ter entrado há pouco) |
-| **Abuso** | Limites por e-mail e por IP (IPv6 contado por /64), fila de e-mail com ritmo que vira 503 quando enche, corpo de até 64 KB, defesa contra CSRF |
+| **Abuso** | Limites por e-mail e por IP (IPv6 contado por /64), fila de e-mail com ritmo que vira 503 quando enche, teto de e-mails do site inteiro por hora e por dia, corpo de até 64 KB, defesa contra CSRF |
 | **Privacidade** | Nenhum IP guardado, nenhum rastreador, links `?origin=` contados só como totais por dia, modelo de página de privacidade para a LGPD e o GDPR |
 | **Deploy** | `install-once.sh` para Ubuntu com Caddy; caixa de areia do systemd (exposição **1.2**, era 8.3); uma chave de deploy que só consegue rodar o `receive.sh`; volta automática quando a versão nova não responde |
 | **Cópias** | Diárias, criptografadas com age para uma chave que nunca passa pelo GitHub; ou restic para um segundo servidor, só SFTP, com retratos que o servidor do site não consegue apagar |
@@ -57,7 +57,7 @@ server/
   accounts.mjs      códigos por e-mail, sessões, exportar, apagar, limite por IP
   errors.mjs        códigos de erro e a página de erro
   i18n.mjs          o português: mensagens de erro, página de erro e e-mail
-  mail.mjs          envio pelo Resend, com fila e ritmo
+  mail.mjs          envio pelo Resend, com fila, ritmo e teto do site inteiro
   origins.mjs       totais por dia dos links ?origin=
   devices.mjs       aprovação de aparelho para painel com chave (opcional, não ligado)
   db.mjs            o esquema do SQLite

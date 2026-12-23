@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "A zero-dependency Node.js starting point with security controls built in and checked in CI.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "engines": {
     "node": ">=22.13"

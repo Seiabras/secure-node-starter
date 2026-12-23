@@ -22,7 +22,7 @@ each has a threat behind it, a control in the code and a test that tries to brea
 | **Server** | Node 22.13+, no npm packages. Static files from an extension allow-list, `ETag`/`304`, errors with a code and a log reference instead of a stack trace |
 | **Headers** | CSP with no inline code and Trusted Types, HSTS, COOP/COEP/CORP, `nosniff`, no framing, `Permissions-Policy`, `Referrer-Policy`. On every response, errors and `304`s included, checked in CI |
 | **Accounts** | Passwordless: a 6-digit code by e-mail. Codes stored as HMAC, sessions as SHA-256, `__Host-` cookie, 14 days idle and 30 at most, sign out everywhere, download my data, delete my account (needs a recent sign-in) |
-| **Abuse** | Limits per e-mail and per IP (IPv6 counted per /64), a paced mail queue that degrades to 503, 64 KB bodies, CSRF checks |
+| **Abuse** | Limits per e-mail and per IP (IPv6 counted per /64), a paced mail queue that degrades to 503, a site-wide mail ceiling per hour and per day, 64 KB bodies, CSRF checks |
 | **Privacy** | No IP stored, no trackers, `?origin=` links counted as daily totals only, a privacy page template for LGPD and GDPR |
 | **Deploy** | `install-once.sh` for Ubuntu with Caddy; a systemd sandbox (exposure **1.2**, from 8.3); a deploy key that can only run `receive.sh`; automatic rollback when a release does not answer |
 | **Backups** | Daily, encrypted with age to a key that never touches GitHub; or restic to a second server, SFTP-only, with snapshots the site server cannot delete |
@@ -57,7 +57,7 @@ server/
   accounts.mjs      e-mail codes, sessions, export, deletion, rate limit
   errors.mjs        error codes and the error page
   i18n.mjs          the Portuguese: error messages, error page and e-mail
-  mail.mjs          sending through Resend, with a paced queue
+  mail.mjs          sending through Resend, with a paced queue and a site-wide ceiling
   origins.mjs       ?origin= daily totals
   devices.mjs       device approval for a key-protected panel (optional, not wired)
   db.mjs            the SQLite schema

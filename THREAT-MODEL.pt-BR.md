@@ -90,7 +90,7 @@ flowchart LR
 | T1 | Falsificação de pedido entre sites (CSRF) | Pedidos que mudam estado precisam ser JSON (um formulário não manda JSON sem um preflight que nunca é respondido), não podem vir com `Origin` de fora ou `null` nem com `Sec-Fetch-Site` de outro site, e o cookie é `SameSite=Lax` (`server/http.mjs`). | Mitigada, testada |
 | T2 | Injeção de SQL | Toda consulta é um prepared statement; o único nome de coluna dinâmico vem de um mapa fixo (`server/origins.mjs`). | Mitigada, testada |
 | T3 | Ler arquivos fora de `public/` | Caminho normalizado e com prefixo conferido, symlinks resolvidos com `realpath`, `%00` e escapes malformados recusados (`server/server.mjs`). | Mitigada, testada |
-| T4 | Entregar uma versão maliciosa | Só o job de CI tem a chave de deploy, e só depois de testes, busca de segredos e ZAP passarem; a chave só consegue rodar o `receive.sh`, que ignora `.env` e dados no pacote, limita o tamanho a 30 MB e volta atrás se a versão nova não responder. Quem tem a chave ainda consegue entregar código que roda como o usuário do site: ver E2. | Mitigada, conferida num servidor de teste |
+| T4 | Entregar uma versão maliciosa | Só o job de CI tem a chave de deploy, e só depois de testes, busca de segredos e ZAP passarem; a chave só consegue rodar o `receive.sh`, que ignora `.env` e dados no pacote, recusa atalho (symlink) dentro dele e qualquer outro comando, limita o tamanho a 30 MB e volta atrás se a versão nova não responder. Quem tem a chave ainda consegue entregar código que roda como o usuário do site: ver E2. | Mitigada, conferida num servidor de teste |
 | T5 | Uma aplicação comprometida reescrever o próprio código | O serviço só escreve em `data/` (`ProtectSystem=strict`, `ReadWritePaths`); conferido: "Read-only file system". | Mitigada |
 | T6 | Apagar ou alterar as cópias a partir do servidor do site | O usuário de cópia é só SFTP, em chroot; o root do servidor de cópias guarda 14 dias de retratos com hard links fora do alcance dele (`deploy/offsite-backup/`). | Mitigada |
 | T7 | Cadeia de suprimentos | Nenhuma dependência do npm; actions presas por SHA de commit, com Dependabot; gitleaks baixado com checksum fixo; o `install-once.sh` nunca passa um script remoto para um shell root. | Mitigada |
@@ -123,7 +123,7 @@ flowchart LR
 | ID | Ameaça | Mitigação | Situação |
 |---|---|---|---|
 | D1 | Corpos de pedido enormes | Limite de 64 KB, conferido no `Content-Length` antes de ler. | Mitigada, testada |
-| D2 | Enxurrada de e-mails (custo, bloqueio do provedor, listas de bloqueio) | Limites por e-mail e por IP; fila com ritmo antes do provedor, que responde 503 quando enche (`server/mail.mjs`). | Mitigada, testada |
+| D2 | Enxurrada de e-mails (custo, bloqueio do provedor, listas de bloqueio) | Limites por e-mail e por IP; fila com ritmo antes do provedor, que responde 503 quando enche; e um teto do site inteiro por hora e por dia (`MAIL_PER_HOUR`, `MAIL_PER_DAY`), porque robôs que trocam de IP e de endereço passam por todo limite por pedido (`server/mail.mjs`). | Mitigada, testada |
 | D3 | Encher a tabela `origins` | No máximo 200 nomes diferentes, 30 contagens por IP por hora. | Mitigada, testada |
 | D4 | Conexões lentas, enxurradas | Caddy na frente, tempos limite padrão do Node. Sem limite geral no proxy. | Parcial, ver R-5 |
 | D5 | Uma versão ruim derrubar o site | Conferência de saúde depois de cada deploy, volta automática; `Restart=always`. | Mitigada, conferida num servidor de teste |

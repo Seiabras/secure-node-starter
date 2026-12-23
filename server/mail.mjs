@@ -6,6 +6,11 @@
 // Resend accepts 10 requests per second per account. On launch day far more codes are requested than that, so
 // sends wait in a paced queue (MAIL_PER_SECOND, 8 by default) and a 429 from Resend is retried. With more than
 // MAIL_QUEUE_MAX waiting, the person gets "too many people right now" instead of a random failure.
+//
+// On top of that, a ceiling for the whole site (MAIL_PER_HOUR and MAIL_PER_DAY): per-IP and per-address limits look at
+// one request at a time, and bots that change IP and address on every request walk past them and spend the whole
+// provider quota (it happened to a sibling site in Nov 2026). The ceiling looks at the sum. Past it, nothing is sent,
+// the person is told to try later and the owner gets one log line per day.
 
 import { MAIL, siteLang } from './i18n.mjs';
 
@@ -35,6 +40,33 @@ export function createPacer({ perSecond = 8, queueMax = 600, now = () => Date.no
   };
 }
 
+/**
+ * The site-wide ceiling: `room()` counts one send and says yes, or says no once the hour or the day is full. Counted in
+ * memory only (a restart starts over; the provider's own quota is the last line). `onFull` runs at most once a day.
+ */
+export function createCeiling({ perHour = 300, perDay = 2000, now = () => new Date(), onFull = () => {} } = {}) {
+  const c = { hour: '', inHour: 0, day: '', inDay: 0, warned: '' };
+  return {
+    room() {
+      const d = now();
+      const day = d.toISOString().slice(0, 10);
+      const hour = day + 'T' + d.getUTCHours();
+      if (c.day !== day) Object.assign(c, { day, inDay: 0 });
+      if (c.hour !== hour) Object.assign(c, { hour, inHour: 0 });
+      if (c.inHour >= perHour || c.inDay >= perDay) {
+        if (c.warned !== day) {
+          c.warned = day;
+          try { onFull({ inHour: c.inHour, inDay: c.inDay, perHour, perDay }); } catch { /* the warning never breaks a request */ }
+        }
+        return false;
+      }
+      c.inHour++;
+      c.inDay++;
+      return true;
+    },
+  };
+}
+
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export function createMailer({
@@ -46,12 +78,18 @@ export function createMailer({
   lang = siteLang(),
   fetchImpl = globalThis.fetch,
   pacer = createPacer({ perSecond: Number(process.env.MAIL_PER_SECOND) || 8, queueMax: Number(process.env.MAIL_QUEUE_MAX) || 600 }),
+  ceiling = createCeiling({
+    perHour: Number(process.env.MAIL_PER_HOUR) || 300,
+    perDay: Number(process.env.MAIL_PER_DAY) || 2000,
+    onFull: (n) => console.error(`[mail] site-wide ceiling reached (${n.inHour}/${n.perHour} this hour, ${n.inDay}/${n.perDay} today): sends refused until it resets`),
+  }),
   wait = sleep,
 } = {}) {
   const active = Boolean(key && key.startsWith('re_') && from);
 
   /** One send through Resend, when its turn comes; a 429 is retried up to 3 times. */
   async function send(body) {
+    if (!ceiling.room()) return { ok: false, reason: 'ceiling' };
     if (!(await pacer.turn())) return { ok: false, reason: 'queue' };
     for (let attempt = 1; ; attempt++) {
       let r;

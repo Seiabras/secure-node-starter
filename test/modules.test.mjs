@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createMailer, createPacer } from '../server/mail.mjs';
+import { createCeiling, createMailer, createPacer } from '../server/mail.mjs';
 import { originName, createOrigins } from '../server/origins.mjs';
 import { createDeviceApproval } from '../server/devices.mjs';
 import { clientIp, assertSameOrigin, rateKey } from '../server/http.mjs';
@@ -56,6 +56,26 @@ test('a 429 from the provider is retried; a full queue becomes reason "queue"', 
   assert.equal(calls, 3);
   const full = createMailer({ key: 're_x', from: 'Site <a@example.com>', fetchImpl, pacer: { turn: async () => false } });
   assert.deepEqual(await full.sendCode('a@example.com', '123456'), { ok: false, reason: 'queue' });
+});
+
+test('the site-wide ceiling stops the sends past the hour or the day, warns once a day and resets', async () => {
+  let clock = new Date('2026-12-23T10:00:00Z');
+  const warned = [];
+  const ceiling = createCeiling({ perHour: 2, perDay: 3, now: () => clock, onFull: (n) => warned.push(n) });
+  assert.equal(ceiling.room(), true);
+  assert.equal(ceiling.room(), true);
+  assert.equal(ceiling.room(), false, 'the hour is full');
+  clock = new Date('2026-12-23T11:00:00Z');
+  assert.equal(ceiling.room(), true);
+  assert.equal(ceiling.room(), false, 'the day is full');
+  assert.equal(warned.length, 1, 'one warning per day');
+  clock = new Date('2026-12-24T00:00:00Z');
+  assert.equal(ceiling.room(), true, 'a new day starts over');
+  let calls = 0;
+  const mailer = createMailer({ key: 're_x', from: 'Site <a@example.com>', fetchImpl: async () => (calls++, { ok: true }),
+    pacer: { turn: async () => true }, ceiling: { room: () => false } });
+  assert.deepEqual(await mailer.sendCode('a@example.com', '123456'), { ok: false, reason: 'ceiling' });
+  assert.equal(calls, 0, 'nothing reaches the provider');
 });
 
 test('without a provider key nothing is sent, and the dev switch never prints in production', async (t) => {

@@ -90,7 +90,7 @@ flowchart LR
 | T1 | Cross-site request forgery | Requests that change state must be JSON (a form cannot send it without a preflight that is never answered), must not come with a foreign or `null` `Origin` or a cross-site `Sec-Fetch-Site`, and the cookie is `SameSite=Lax` (`server/http.mjs`). | Mitigated, tested |
 | T2 | SQL injection | Every query is a prepared statement; the one dynamic column name comes from a fixed map (`server/origins.mjs`). | Mitigated, tested |
 | T3 | Reading files outside `public/` | Path normalised and prefix-checked, symlinks resolved with `realpath`, `%00` and malformed escapes rejected (`server/server.mjs`). | Mitigated, tested |
-| T4 | Shipping a malicious version | Only the CI job holds the deploy key, only after tests, secret scan and ZAP pass; the key can only run `receive.sh`, which ignores `.env` and data in the package, caps it at 30 MB and rolls back if the new version does not answer. Whoever holds the key can still ship code that runs as the site user: see E2. | Mitigated, verified on a test server |
+| T4 | Shipping a malicious version | Only the CI job holds the deploy key, only after tests, secret scan and ZAP pass; the key can only run `receive.sh`, which ignores `.env` and data in the package, refuses any symlink in it and any other command, caps it at 30 MB and rolls back if the new version does not answer. Whoever holds the key can still ship code that runs as the site user: see E2. | Mitigated, verified on a test server |
 | T5 | A compromised app rewriting its own code | The service can only write to `data/` (`ProtectSystem=strict`, `ReadWritePaths`); verified: "Read-only file system". | Mitigated |
 | T6 | Deleting or altering the backups from the site server | Backup user is SFTP-only in a chroot; root on the backup server keeps 14 days of hard-link snapshots out of its reach (`deploy/offsite-backup/`). | Mitigated |
 | T7 | Supply chain | No npm dependencies at all; actions pinned by commit SHA with Dependabot; gitleaks downloaded with a fixed checksum; `install-once.sh` never pipes a remote script into a root shell. | Mitigated |
@@ -123,7 +123,7 @@ flowchart LR
 | ID | Threat | Mitigation | Status |
 |---|---|---|---|
 | D1 | Huge request bodies | 64 KB limit, checked against `Content-Length` before reading. | Mitigated, tested |
-| D2 | E-mail flood (cost, provider ban, blocklists) | Per-e-mail and per-IP limits; a paced queue in front of the provider that answers 503 when full (`server/mail.mjs`). | Mitigated, tested |
+| D2 | E-mail flood (cost, provider ban, blocklists) | Per-e-mail and per-IP limits; a paced queue in front of the provider that answers 503 when full; and a ceiling for the whole site per hour and per day (`MAIL_PER_HOUR`, `MAIL_PER_DAY`), because bots that rotate IP and address pass every per-request limit (`server/mail.mjs`). | Mitigated, tested |
 | D3 | Filling the `origins` table | At most 200 different names, 30 counts per IP per hour. | Mitigated, tested |
 | D4 | Slow connections, floods | Caddy in front, Node's default request timeouts. No global rate limit at the proxy. | Partial, see R-5 |
 | D5 | A bad release takes the site down | Health check after every deploy, automatic rollback; `Restart=always`. | Mitigated, verified on a test server |

@@ -181,6 +181,7 @@ export function createServer({
         if (!sent.ok) {
           accounts.cancelCode(r.email);
           if (sent.reason === 'queue') throw new HttpError(503, 'Too many people signing in right now. Try again in a minute.', 'mail_queue');
+          if (sent.reason === 'ceiling') throw new HttpError(503, 'The site has sent all the e-mails it can for now. Try again later.', 'mail_ceiling');
           throw new HttpError(503, 'We could not send the e-mail right now. Try again in a few minutes.', 'mail_failed');
         }
         codesPerEmailAndIp.allow(pair); // only codes that went out count: a double click or a mail failure does not

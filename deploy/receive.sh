@@ -32,6 +32,8 @@ mkdir -p "$NEW"
 # at most 30 MB; no owners from the archive, no .env or data folder even if someone packs them
 head -c 30000000 | tar xzf - -C "$NEW" --no-same-owner --no-same-permissions --exclude='.env*' --exclude='data' --exclude='local-data'
 [ -f "$NEW/server/server.mjs" ] || { echo "Invalid package."; rm -rf "$NEW"; exit 1; }
+# a symlink in the package could point outside the site (/etc, the data folder) and be served: refused, nothing changes
+if [ -n "$(find "$NEW" -type l -print -quit)" ]; then echo "Invalid package (it has a symlink)."; rm -rf "$NEW"; exit 1; fi
 
 rm -rf "$OLD"
 [ -d "$BASE/app" ] && mv "$BASE/app" "$OLD"

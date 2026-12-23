@@ -24,6 +24,7 @@ const MESSAGES_PT = new Map([
   ['Too many attempts. Ask for a new code.', 'Tentativas demais. Peça um novo código.'],
   ['Too many codes for this e-mail. Try again in an hour.', 'Códigos demais para este e-mail. Tente de novo em uma hora.'],
   ['Too many people signing in right now. Try again in a minute.', 'Muita gente entrando agora. Tente de novo em um minuto.'],
+  ['The site has sent all the e-mails it can for now. Try again later.', 'O site já mandou todos os e-mails que pode por agora. Tente de novo mais tarde.'],
   ['Too many requests from here. Try again in an hour.', 'Pedidos demais vindos daqui. Tente de novo em uma hora.'],
   ['Type the e-mail and the 6-digit code.', 'Digite o e-mail e o código de 6 dígitos.'],
   ['We could not send the e-mail right now. Try again in a few minutes.', 'Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.'],
